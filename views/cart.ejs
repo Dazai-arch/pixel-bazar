@@ -1,0 +1,43 @@
+<%- include('partials/head') %>
+<div class="page-head"><h1>Your cart</h1></div>
+<% if (!cart.lines.length) { %>
+  <div class="empty"><h2>Your cart is empty</h2><p>Add a keyboard, a game or a figure to get started.</p><a class="btn" href="/shop">Start shopping</a></div>
+<% } else { %>
+<div class="two-col">
+  <ul class="lines">
+    <% cart.lines.forEach(function (l) { %>
+    <li class="line c-<%= l.cat_slug %>">
+      <a href="/product/<%= l.slug %>"><img src="/img/<%= l.slug %>.svg" alt="" width="96" height="96"></a>
+      <div class="line-info">
+        <a href="/product/<%= l.slug %>"><strong><%= l.name %></strong></a>
+        <span class="muted"><%= l.brand %></span>
+        <span><%= inr(l.price_paise) %> each</span>
+      </div>
+      <form action="/cart/update" method="post" class="qty">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <input type="hidden" name="productId" value="<%= l.id %>">
+        <label class="sr">Quantity for <%= l.name %></label>
+        <input type="number" name="qty" min="0" max="<%= Math.min(l.stock, 10) %>" value="<%= l.qty %>">
+        <button class="btn btn-small btn-ghost" type="submit">Update</button>
+      </form>
+      <p class="line-total"><%= inr(l.price_paise * l.qty) %></p>
+      <form action="/cart/remove" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <input type="hidden" name="productId" value="<%= l.id %>">
+        <button class="link-btn" type="submit" aria-label="Remove <%= l.name %>">Remove</button>
+      </form>
+    </li>
+    <% }) %>
+  </ul>
+  <aside class="summary">
+    <h2>Order summary</h2>
+    <%- include('partials/totals', { t: cart }) %>
+    <% if (cart.shipping > 0) { %>
+      <p class="muted">Add <%= inr(cart.freeShippingAt - cart.subtotal) %> more for free shipping.</p>
+      <progress max="<%= cart.freeShippingAt %>" value="<%= cart.subtotal %>"></progress>
+    <% } else { %><p class="in-stock">You get free shipping on this order.</p><% } %>
+    <a class="btn btn-block" href="/checkout">Go to checkout</a>
+  </aside>
+</div>
+<% } %>
+<%- include('partials/foot') %>

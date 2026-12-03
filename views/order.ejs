@@ -1,0 +1,42 @@
+<%- include('partials/head') %>
+<% const names = { upi: 'UPI', card: 'Credit or debit card', cod: 'Cash on delivery' }; %>
+<% if (placed) { %>
+  <section class="confirm">
+    <h1>Order placed</h1>
+    <p>Thanks, <%= order.ship_name.split(' ')[0] %>. Your order <strong><%= orderNo(order.id) %></strong> is confirmed. Expect delivery in 3 to 5 days.</p>
+  </section>
+<% } else { %>
+  <div class="page-head"><h1>Order <%= orderNo(order.id) %></h1></div>
+<% } %>
+<div class="two-col">
+  <section class="form-card">
+    <h2>Order summary</h2>
+    <p class="muted">Placed on <%= dateFmt(order.created_at) %> <span class="status status-<%= order.status %>"><%= order.status %></span></p>
+    <ul class="lines">
+      <% order.items.forEach(function (i) { %>
+      <li class="line c-<%= i.cat_slug %>">
+        <a href="/product/<%= i.slug %>"><img src="/img/<%= i.slug %>.svg" alt="" width="96" height="96"></a>
+        <div class="line-info"><a href="/product/<%= i.slug %>"><strong><%= i.name %></strong></a><span class="muted"><%= i.qty %> x <%= inr(i.unit_price_paise) %></span></div>
+        <p class="line-total"><%= inr(i.unit_price_paise * i.qty) %></p>
+      </li>
+      <% }) %>
+    </ul>
+  </section>
+  <aside class="summary">
+    <h2>Payment</h2>
+    <%- include('partials/totals', { t: { subtotal: order.subtotal_paise, shipping: order.shipping_paise, total: order.total_paise, gst: order.gst } }) %>
+    <p class="muted">Paid with <%= names[order.payment_method] %></p>
+    <h2 class="h-small">Delivering to</h2>
+    <address>
+      <%= order.ship_name %><br><%= order.ship_address %><br><%= order.ship_city %>, <%= order.ship_state %> <%= order.ship_pincode %><br>Mobile: <%= order.ship_phone %>
+    </address>
+    <% if (order.status === 'placed') { %>
+      <form action="/orders/<%= order.id %>/cancel" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button class="btn btn-ghost btn-block" type="submit">Cancel order</button>
+      </form>
+    <% } %>
+    <a class="link-btn" href="/orders">All my orders</a>
+  </aside>
+</div>
+<%- include('partials/foot') %>

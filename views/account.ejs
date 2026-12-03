@@ -1,0 +1,31 @@
+<%- include('partials/head') %>
+<div class="page-head"><h1>Hi, <%= user.name.split(' ')[0] %></h1><p class="muted"><%= user.email %></p></div>
+<div class="stats">
+  <p><strong><%= stats.orders %></strong> orders placed</p>
+  <p><strong><%= inr(stats.spent) %></strong> spent</p>
+</div>
+<div class="two-col">
+  <form action="/account" method="post" class="form-card" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <h2>Profile and default address</h2>
+    <% ['name:Full name', 'phone:Mobile number', 'address:Street address', 'city:City', 'state:State', 'pincode:Pincode'].forEach(function (s) { var k = s.split(':')[0], l = s.split(':')[1]; %>
+      <label class="field"><span><%= l %></span>
+        <input type="text" name="<%= k %>" value="<%= form[k] || '' %>" aria-invalid="<%= errors[k] ? 'true' : 'false' %>">
+        <% if (errors[k]) { %><em class="err"><%= errors[k] %></em><% } %>
+      </label>
+    <% }) %>
+    <button class="btn" type="submit">Save changes</button>
+  </form>
+  <aside class="summary">
+    <h2>Recent orders</h2>
+    <% if (!recent.length) { %><p class="muted">No orders yet.</p><% } %>
+    <ul class="mini">
+      <% recent.forEach(function (o) { %>
+        <li><a href="/orders/<%= o.id %>"><%= orderNo(o.id) %></a><span><%= inr(o.total_paise) %></span></li>
+      <% }) %>
+    </ul>
+    <a class="link-btn" href="/orders">See all orders</a>
+    <form action="/logout" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-ghost btn-block" type="submit">Sign out</button></form>
+  </aside>
+</div>
+<%- include('partials/foot') %>

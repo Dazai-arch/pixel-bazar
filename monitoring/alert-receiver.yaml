@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alert-receiver
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: alert-receiver }
+  template:
+    metadata:
+      labels: { app: alert-receiver }
+    spec:
+      containers:
+        - name: receiver
+          image: node:20-alpine
+          command: ["node", "/app/alert-receiver.js"]
+          ports: [{ containerPort: 9099, name: web }]
+          readinessProbe:
+            httpGet: { path: /healthz, port: web }
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits: { cpu: 100m, memory: 96Mi }
+          volumeMounts:
+            - { name: script, mountPath: /app }
+      volumes:
+        - name: script
+          configMap: { name: alert-receiver-script }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: alert-receiver
+  namespace: monitoring
+spec:
+  type: NodePort
+  selector: { app: alert-receiver }
+  ports:
+    - { name: web, port: 9099, targetPort: web, nodePort: 30099 }

@@ -1,0 +1,41 @@
+<%- include('partials/head') %>
+<section class="hero">
+  <div class="hero-copy">
+    <h1>Gear for your desk, shelf and save file.</h1>
+    <p class="lede">Mechanical keyboards, new releases, collectible figures and anime merch. Free shipping over ₹999 across India.</p>
+    <div class="hero-cta">
+      <a class="btn" href="/shop">Shop everything</a>
+      <a class="btn btn-ghost" href="/shop?sort=discount">See the deals</a>
+    </div>
+  </div>
+  <ul class="keys" aria-label="Shop by category">
+    <% categories.forEach(function (c) { %>
+      <li><a class="keycap c-<%= c.slug %>" href="/shop?cat=<%= c.slug %>">
+        <span class="keycap-name"><%= c.name %></span>
+        <span class="keycap-note"><%= c.n %> items</span>
+      </a></li>
+    <% }) %>
+  </ul>
+</section>
+
+<section class="perks" aria-label="Why shop here">
+  <p><strong>Free shipping</strong> on orders above ₹999</p>
+  <p><strong>GST invoice</strong> with every order</p>
+  <p><strong>7-day returns</strong> on unopened items</p>
+</section>
+
+<section class="block">
+  <div class="block-head"><h2>Staff picks</h2><a href="/shop">View all products</a></div>
+  <div class="grid"><% featured.forEach(function (p) { %><%- include('partials/card', { p: p }) %><% }) %></div>
+</section>
+
+<section class="block">
+  <div class="block-head"><h2>Biggest discounts</h2><a href="/shop?sort=discount">More deals</a></div>
+  <div class="grid"><% deals.forEach(function (p) { %><%- include('partials/card', { p: p }) %><% }) %></div>
+</section>
+
+<section class="block">
+  <div class="block-head"><h2>Just landed</h2><a href="/shop?sort=new">Newest first</a></div>
+  <div class="grid"><% newest.forEach(function (p) { %><%- include('partials/card', { p: p }) %><% }) %></div>
+</section>
+<%- include('partials/foot') %>

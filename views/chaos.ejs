@@ -1,0 +1,26 @@
+<%- include('partials/head') %>
+<div class="page-head">
+  <h1>Chaos mode</h1>
+  <p class="muted">Inject failures into the live store, then watch Grafana and Alertmanager react. The setting is shared by every pod.</p>
+</div>
+<div class="two-col">
+  <section class="form-card">
+    <h2>Now running</h2>
+    <p class="chaos-now"><strong><%= state.errorRate %>%</strong> of requests fail and each request is delayed by <strong><%= state.latencyMs %> ms</strong>.</p>
+    <form action="/chaos" method="post" class="preset-row">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <button class="btn" name="preset" value="errors">Break 40% of requests</button>
+      <button class="btn" name="preset" value="slow">Add 1.5 s latency</button>
+      <button class="btn" name="preset" value="meltdown">Full meltdown</button>
+      <button class="btn btn-ghost" name="preset" value="off">Back to normal</button>
+    </form>
+  </section>
+  <form action="/chaos" method="post" class="form-card">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <h2>Custom</h2>
+    <label class="field"><span>Error rate (0 to 100 %)</span><input type="number" name="errorRate" min="0" max="100" value="<%= state.errorRate %>"></label>
+    <label class="field"><span>Added latency (0 to 5000 ms)</span><input type="number" name="latencyMs" min="0" max="5000" step="100" value="<%= state.latencyMs %>"></label>
+    <button class="btn" type="submit">Apply</button>
+  </form>
+</div>
+<%- include('partials/foot') %>

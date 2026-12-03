@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= locals.title ? title + ' | ' : '' %>Pixel Bazaar</title>
+  <meta name="description" content="Games, mechanical keyboards, figures, anime merch and gaming accessories.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="logo" href="/" aria-label="Pixel Bazaar home"><span class="logo-key">PB</span><span class="logo-word">Pixel Bazaar</span></a>
+    <form class="search" action="/shop" method="get" role="search">
+      <input type="search" name="q" value="<%= locals.q || '' %>" placeholder="Search keyboards, games, figures" aria-label="Search products">
+      <button type="submit">Search</button>
+    </form>
+    <nav class="top-actions" aria-label="Account">
+      <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch colour theme">Theme</button>
+      <% if (locals.user) { %>
+        <a href="/account"><%= user.name.split(' ')[0] %></a>
+        <a href="/orders">Orders</a>
+      <% } else { %>
+        <a href="/login">Sign in</a>
+      <% } %>
+      <a class="cart-link" href="/cart">Cart <span class="count"><%= locals.cartCount || 0 %></span></a>
+    </nav>
+  </div>
+  <nav class="wrap cats" aria-label="Categories">
+    <a href="/shop" class="<%= locals.currentPath === '/shop' && !locals.cat && !locals.q ? 'on' : '' %>">All</a>
+    <% (locals.categories || []).forEach(function (c) { %>
+      <a href="/shop?cat=<%= c.slug %>" class="<%= locals.cat === c.slug ? 'on' : '' %>"><%= c.name %></a>
+    <% }) %>
+    <% if (locals.chaosEnabled) { %><a href="/chaos" class="cats-end">Chaos mode</a><% } %>
+  </nav>
+</header>
+<main id="main" class="wrap">
+<% if (locals.flash) { %><p class="flash flash-<%= flash.type %>" role="status"><%= flash.text %></p><% } %>

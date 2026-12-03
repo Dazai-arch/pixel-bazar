@@ -1,0 +1,20 @@
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <div>
+      <p class="foot-brand">Pixel Bazaar</p>
+      <p class="muted">Games, keyboards, figures and anime merch. A DevOps mini project: Node, PostgreSQL, Kubernetes, Prometheus and Grafana.</p>
+    </div>
+    <ul class="foot-links">
+      <% (locals.categories || []).forEach(function (c) { %><li><a href="/shop?cat=<%= c.slug %>"><%= c.name %></a></li><% }) %>
+    </ul>
+    <ul class="foot-links">
+      <li><a href="/account">My account</a></li>
+      <li><a href="/orders">My orders</a></li>
+      <li><a href="/metrics">Metrics</a></li>
+    </ul>
+  </div>
+</footer>
+<script src="/js/app.js"></script>
+</body>
+</html>

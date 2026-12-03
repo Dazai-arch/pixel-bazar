@@ -1,0 +1,40 @@
+<%- include('partials/head') %>
+<p class="crumbs"><a href="/shop">Shop</a> / <a href="/shop?cat=<%= p.cat_slug %>"><%= p.cat_name %></a> / <%= p.name %></p>
+<section class="detail c-<%= p.cat_slug %>">
+  <div class="detail-img"><img src="/img/<%= p.slug %>.svg" alt="<%= p.name %>" width="600" height="600"></div>
+  <div class="detail-info">
+    <p class="muted"><%= p.brand %></p>
+    <h1><%= p.name %></h1>
+    <p class="rating" aria-label="Rated <%= p.rating %> out of 5">Rated <%= p.rating %> out of 5</p>
+    <p class="price price-lg">
+      <strong><%= inr(p.price_paise) %></strong>
+      <% if (p.mrp_paise > p.price_paise) { %><s><%= inr(p.mrp_paise) %></s> <span class="off"><%= discountPct(p.price_paise, p.mrp_paise) %>% off</span><% } %>
+    </p>
+    <p class="muted">Inclusive of all taxes.</p>
+    <p class="lede"><%= p.description %></p>
+    <% if (p.stock > 0) { %>
+      <p class="<%= p.stock <= 5 ? 'low' : 'in-stock' %>"><%= p.stock <= 5 ? 'Only ' + p.stock + ' left in stock' : 'In stock' %></p>
+      <form action="/cart/add" method="post" class="buy">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <input type="hidden" name="productId" value="<%= p.id %>">
+        <label>Quantity
+          <select name="qty"><% for (var i = 1; i <= Math.min(p.stock, 10); i++) { %><option value="<%= i %>"><%= i %></option><% } %></select>
+        </label>
+        <button class="btn" type="submit">Add to cart</button>
+      </form>
+    <% } else { %>
+      <p class="low">Sold out</p>
+    <% } %>
+    <h2 class="h-small">Specifications</h2>
+    <dl class="specs">
+      <% Object.entries(p.specs).forEach(function (kv) { %><div><dt><%= kv[0] %></dt><dd><%= kv[1] %></dd></div><% }) %>
+    </dl>
+  </div>
+</section>
+<% if (related.length) { %>
+<section class="block">
+  <div class="block-head"><h2>More from <%= p.cat_name %></h2></div>
+  <div class="grid"><% related.forEach(function (r) { %><%- include('partials/card', { p: r }) %><% }) %></div>
+</section>
+<% } %>
+<%- include('partials/foot') %>

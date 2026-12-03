@@ -1,0 +1,15 @@
+# Optional. Needs an ingress controller (for kind: ingress-nginx) and kind-config with ports 80/443 mapped.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: store
+  namespace: pixel-bazaar
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: store.localtest.me
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: store, port: { name: http } } }

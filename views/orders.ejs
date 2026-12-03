@@ -1,0 +1,21 @@
+<%- include('partials/head') %>
+<div class="page-head"><h1>My orders</h1></div>
+<% if (!orders.length) { %>
+  <div class="empty"><h2>No orders yet</h2><p>When you place an order it shows up here.</p><a class="btn" href="/shop">Browse the shop</a></div>
+<% } else { %>
+  <table class="table">
+    <thead><tr><th scope="col">Order</th><th scope="col">Date</th><th scope="col">Items</th><th scope="col">Status</th><th scope="col" class="num">Total</th></tr></thead>
+    <tbody>
+      <% orders.forEach(function (o) { %>
+      <tr>
+        <td><a href="/orders/<%= o.id %>"><%= orderNo(o.id) %></a></td>
+        <td><%= dateFmt(o.created_at) %></td>
+        <td><%= o.items %></td>
+        <td><span class="status status-<%= o.status %>"><%= o.status %></span></td>
+        <td class="num"><%= inr(o.total_paise) %></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+<% } %>
+<%- include('partials/foot') %>

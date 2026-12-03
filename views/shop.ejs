@@ -1,0 +1,25 @@
+<%- include('partials/head') %>
+<div class="page-head">
+  <h1><%= active ? active.name : (q ? 'Results for "' + q + '"' : 'All products') %></h1>
+  <p class="muted"><%= active ? active.blurb : products.length + ' products' %></p>
+</div>
+<form class="toolbar" action="/shop" method="get">
+  <% if (cat) { %><input type="hidden" name="cat" value="<%= cat %>"><% } %>
+  <% if (q) { %><input type="hidden" name="q" value="<%= q %>"><% } %>
+  <p class="muted"><%= products.length %> <%= products.length === 1 ? 'product' : 'products' %></p>
+  <label>Sort by
+    <select name="sort">
+      <option value="new" <%= sort === 'new' ? 'selected' : '' %>>Newest</option>
+      <option value="price-asc" <%= sort === 'price-asc' ? 'selected' : '' %>>Price: low to high</option>
+      <option value="price-desc" <%= sort === 'price-desc' ? 'selected' : '' %>>Price: high to low</option>
+      <option value="discount" <%= sort === 'discount' ? 'selected' : '' %>>Biggest discount</option>
+    </select>
+  </label>
+  <button class="btn btn-small" type="submit">Apply</button>
+</form>
+<% if (products.length) { %>
+  <div class="grid"><% products.forEach(function (p) { %><%- include('partials/card', { p: p }) %><% }) %></div>
+<% } else { %>
+  <div class="empty"><h2>Nothing matches that search</h2><p>Try a shorter word, or browse a category.</p><a class="btn" href="/shop">Browse all products</a></div>
+<% } %>
+<%- include('partials/foot') %>

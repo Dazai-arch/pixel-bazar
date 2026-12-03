@@ -1,0 +1,9 @@
+node_modules
+coverage
+.git
+.github
+k8s
+monitoring
+Jenkinsfile
+*.md
+.env

@@ -1,0 +1,61 @@
+groups:
+  - name: pixel-bazaar
+    rules:
+      - alert: StoreDown
+        expr: up{job="store"} == 0
+        for: 30s
+        labels: { severity: critical }
+        annotations:
+          summary: "Store pod {{ $labels.pod }} is not responding"
+          description: "Prometheus cannot scrape {{ $labels.pod }} for 30 seconds."
+
+      - alert: NoStoreTargets
+        expr: absent(up{job="store"})
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "Prometheus sees no store pods"
+          description: "No pods are being scraped. The store may be fully down or not deployed."
+
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(store_http_requests_total{status=~"5.."}[1m]))
+            / sum(rate(store_http_requests_total[1m])) > 0.05
+          and sum(rate(store_http_requests_total[1m])) > 0.1
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "More than 5% of requests are failing"
+          description: "{{ $value | humanizePercentage }} of requests returned 5xx over the last minute."
+
+      - alert: HighLatencyP95
+        expr: histogram_quantile(0.95, sum by (le) (rate(store_http_request_duration_seconds_bucket[2m]))) > 1
+        for: 1m
+        labels: { severity: warning }
+        annotations:
+          summary: "95th percentile latency is above 1 second"
+          description: "p95 latency is {{ $value | humanizeDuration }}."
+
+      - alert: CheckoutFailures
+        expr: sum(increase(store_checkout_failures_total{reason!="validation"}[5m])) > 3
+        for: 30s
+        labels: { severity: warning }
+        annotations:
+          summary: "Customers are failing to check out"
+          description: "{{ $value | printf \"%.0f\" }} checkout failures in the last 5 minutes."
+
+      - alert: LowStockProducts
+        expr: store_products_low_stock > 5
+        for: 1m
+        labels: { severity: info }
+        annotations:
+          summary: "Several products are almost sold out"
+          description: "{{ $value }} products have 5 or fewer units left."
+
+      - alert: HighMemory
+        expr: process_resident_memory_bytes{job="store"} > 200 * 1024 * 1024
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: "Store pod {{ $labels.pod }} is using a lot of memory"
+          description: "Resident memory is {{ $value | humanize1024 }}B."

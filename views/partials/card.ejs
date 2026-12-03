@@ -1,0 +1,19 @@
+<article class="card c-<%= p.cat_slug %>">
+  <a class="card-img" href="/product/<%= p.slug %>"><img src="/img/<%= p.slug %>.svg" alt="" width="600" height="600" loading="lazy"></a>
+  <% if (p.tag) { %><span class="tag"><%= p.tag %></span><% } %>
+  <div class="card-body">
+    <p class="muted brand"><%= p.brand %></p>
+    <h3><a href="/product/<%= p.slug %>"><%= p.name %></a></h3>
+    <p class="price">
+      <strong><%= inr(p.price_paise) %></strong>
+      <% if (p.mrp_paise > p.price_paise) { %><s><%= inr(p.mrp_paise) %></s> <span class="off"><%= discountPct(p.price_paise, p.mrp_paise) %>% off</span><% } %>
+    </p>
+    <form action="/cart/add" method="post" class="card-form">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <input type="hidden" name="productId" value="<%= p.id %>">
+      <input type="hidden" name="back" value="<%= locals.currentPath || '/' %>">
+      <% if (p.stock > 0) { %><button type="submit" class="btn btn-small">Add to cart</button><% } else { %><button type="button" class="btn btn-small" disabled>Sold out</button><% } %>
+      <% if (p.stock > 0 && p.stock <= 5) { %><span class="low">Only <%= p.stock %> left</span><% } %>
+    </form>
+  </div>
+</article>

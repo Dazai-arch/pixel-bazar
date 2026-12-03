@@ -1,0 +1,6 @@
+<dl class="totals">
+  <div><dt>Subtotal</dt><dd><%= inr(t.subtotal) %></dd></div>
+  <div><dt>Shipping</dt><dd><%= t.shipping === 0 ? 'Free' : inr(t.shipping) %></dd></div>
+  <div class="grand"><dt>Total</dt><dd><%= inr(t.total) %></dd></div>
+  <div class="muted"><dt>Includes GST (18%)</dt><dd><%= inr(t.gst) %></dd></div>
+</dl>

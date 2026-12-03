@@ -1,0 +1,38 @@
+<%- include('partials/head') %>
+<div class="page-head"><h1>Checkout</h1><p class="muted">Delivery details and payment. This is a demo store, so no real payment is taken.</p></div>
+<form action="/checkout" method="post" class="two-col" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="form-card">
+    <h2>Delivery address</h2>
+    <% function fld(name, label, type, hint) { %>
+      <label class="field">
+        <span><%= label %></span>
+        <input type="<%= type || 'text' %>" name="<%= name %>" value="<%= (form && form[name]) || '' %>" <%= hint ? 'inputmode=' + hint : '' %> aria-invalid="<%= errors[name] ? 'true' : 'false' %>">
+        <% if (errors[name]) { %><em class="err"><%= errors[name] %></em><% } %>
+      </label>
+    <% } %>
+    <% fld('name', 'Full name') %>
+    <% fld('phone', 'Mobile number', 'tel', 'numeric') %>
+    <% fld('address', 'Street address') %>
+    <div class="row3"><% fld('city', 'City') %><% fld('state', 'State') %><% fld('pincode', 'Pincode', 'text', 'numeric') %></div>
+
+    <h2>Payment</h2>
+    <fieldset class="pay">
+      <legend class="sr">Payment method</legend>
+      <label><input type="radio" name="payment" value="upi" <%= (form && form.payment === 'upi') || !(form && form.payment) ? 'checked' : '' %>> UPI</label>
+      <label><input type="radio" name="payment" value="card" <%= form && form.payment === 'card' ? 'checked' : '' %>> Credit or debit card</label>
+      <label><input type="radio" name="payment" value="cod" <%= form && form.payment === 'cod' ? 'checked' : '' %>> Cash on delivery</label>
+      <% if (errors.payment) { %><em class="err"><%= errors.payment %></em><% } %>
+    </fieldset>
+  </div>
+  <aside class="summary">
+    <h2>Order summary</h2>
+    <ul class="mini">
+      <% cart.lines.forEach(function (l) { %><li><span><%= l.qty %> x <%= l.name %></span><span><%= inr(l.price_paise * l.qty) %></span></li><% }) %>
+    </ul>
+    <%- include('partials/totals', { t: cart }) %>
+    <button class="btn btn-block" type="submit">Place order</button>
+    <a class="link-btn" href="/cart">Back to cart</a>
+  </aside>
+</form>
+<%- include('partials/foot') %>

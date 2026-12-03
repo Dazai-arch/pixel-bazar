@@ -1,0 +1,24 @@
+# Quick local run: docker compose up --build   ->  http://localhost:3000
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: store
+      POSTGRES_PASSWORD: store
+      POSTGRES_DB: store
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U store -d store"]
+      interval: 5s
+      retries: 10
+  app:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://store:store@db:5432/store
+      SESSION_SECRET: local-dev-secret
+      CHAOS_ENABLED: "true"
+    ports: ["3000:3000"]
+volumes:
+  pgdata:
