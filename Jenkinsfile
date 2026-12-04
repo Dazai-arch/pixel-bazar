@@ -1,5 +1,5 @@
-// Jenkins pipeline: lint -> test -> build image -> load into kind -> deploy with kubectl -> smoke test.
-// The Jenkins agent needs: node 20 + npm, docker, kind, kubectl (see README for a ready-made Jenkins container).
+// Jenkins runs as a pod inside kind. Pipeline: lint -> test -> build image -> load into kind -> deploy with kubectl -> smoke test.
+// Needs the pixel-bazaar-jenkins image (see jenkins/Dockerfile) and the Docker socket mounted from the host.
 pipeline {
   agent any
 
@@ -9,16 +9,11 @@ pipeline {
     buildDiscarder(logRotator(numToKeepStr: '10'))
   }
 
-  parameters {
-    booleanParam(name: 'DEPLOY_MONITORING', defaultValue: true, description: 'Also apply Prometheus, Alertmanager and Grafana')
-  }
-
   environment {
-    APP        = 'pixel-bazaar'
+    APP          = 'pixel-bazaar'
     KIND_CLUSTER = 'pixel-bazaar'
-    NAMESPACE  = 'pixel-bazaar'
-    TEST_DB    = "pg-test-${BUILD_NUMBER}"
-    TEST_PORT  = '55432'
+    NAMESPACE    = 'pixel-bazaar'
+    TEST_DB      = "pg-test-${BUILD_NUMBER}"
   }
 
   stages {
@@ -40,12 +35,14 @@ pipeline {
 
     stage('Test') {
       steps {
+        // The test database runs on the host Docker, on the "kind" network, so the Jenkins pod can reach it by IP.
         sh '''
           docker rm -f $TEST_DB >/dev/null 2>&1 || true
-          docker run -d --name $TEST_DB -e POSTGRES_USER=store -e POSTGRES_PASSWORD=store -e POSTGRES_DB=store_test \
-            -p $TEST_PORT:5432 postgres:16-alpine
+          docker run -d --name $TEST_DB --network kind -e POSTGRES_USER=store -e POSTGRES_PASSWORD=store -e POSTGRES_DB=store_test postgres:16-alpine
           for i in $(seq 1 30); do docker exec $TEST_DB pg_isready -U store -d store_test && break; sleep 2; done
-          DATABASE_URL=postgres://store:store@localhost:$TEST_PORT/store_test npm test
+          DB_IP=$(docker inspect -f '{{(index .NetworkSettings.Networks "kind").IPAddress}}' $TEST_DB)
+          echo "Test database at $DB_IP"
+          DATABASE_URL=postgres://store:store@$DB_IP:5432/store_test npm test
         '''
       }
       post { always { sh 'docker rm -f $TEST_DB >/dev/null 2>&1 || true' } }
@@ -56,18 +53,13 @@ pipeline {
     }
 
     stage('Load into kind') {
-      steps {
-        sh '''
-          kind get clusters | grep -qx $KIND_CLUSTER || kind create cluster --name $KIND_CLUSTER --config k8s/kind-config.yaml
-          kind load docker-image $APP:$TAG --name $KIND_CLUSTER
-        '''
-      }
+      steps { sh 'kind load docker-image $APP:$TAG --name $KIND_CLUSTER' }
     }
 
     stage('Deploy app') {
       steps {
+        // kubectl uses the pod's ServiceAccount automatically, no kubeconfig needed.
         sh '''
-          kubectl config use-context kind-$KIND_CLUSTER
           kubectl apply -k k8s
           kubectl -n $NAMESPACE set image deployment/store store=$APP:$TAG
           kubectl -n $NAMESPACE rollout status statefulset/postgres --timeout=180s
@@ -77,7 +69,6 @@ pipeline {
     }
 
     stage('Deploy monitoring') {
-      when { expression { params.DEPLOY_MONITORING } }
       steps {
         sh '''
           kubectl apply -k monitoring
@@ -100,7 +91,7 @@ pipeline {
   }
 
   post {
-    success { echo "Deployed ${APP}:${env.TAG}. Store: http://localhost:8080  Grafana: http://localhost:3030" }
+    success { echo "Deployed ${APP}:${env.TAG}. Store: http://localhost:8080  Prometheus: http://localhost:9090  Alertmanager: http://localhost:9093" }
     failure { sh 'kubectl -n $NAMESPACE get pods || true' }
   }
 }

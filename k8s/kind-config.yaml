@@ -3,8 +3,12 @@ kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 nodes:
   - role: control-plane
+    extraMounts:
+      # lets the Jenkins pod use the host Docker (build images, kind load)
+      - { hostPath: /var/run/docker.sock, containerPath: /var/run/docker.sock }
     extraPortMappings:
       - { containerPort: 30080, hostPort: 8080, protocol: TCP }   # store
+      - { containerPort: 30081, hostPort: 8081, protocol: TCP }   # jenkins
       - { containerPort: 30030, hostPort: 3030, protocol: TCP }   # grafana
       - { containerPort: 30090, hostPort: 9090, protocol: TCP }   # prometheus
       - { containerPort: 30093, hostPort: 9093, protocol: TCP }   # alertmanager
