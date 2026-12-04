@@ -52,7 +52,16 @@ pipeline {
     }
 
     stage('Load into kind') {
-      steps { sh 'kind load docker-image $APP:$TAG --name $KIND_CLUSTER' }
+      steps {
+        // Docker Desktop's containerd image store breaks `kind load docker-image`,
+        // so export the image to a tar and import it straight into the kind node.
+        sh '''
+          docker save -o /tmp/$APP-$TAG.tar $APP:$TAG
+          docker exec -i $KIND_CLUSTER-control-plane ctr -n k8s.io images import --all-platforms - < /tmp/$APP-$TAG.tar
+          rm -f /tmp/$APP-$TAG.tar
+          docker exec $KIND_CLUSTER-control-plane crictl images | grep $APP
+        '''
+      }
     }
 
     stage('Deploy app') {
